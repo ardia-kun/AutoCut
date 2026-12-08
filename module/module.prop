@@ -1,0 +1,6 @@
+id=advanx1_autocut
+name=Advan X1 AutoCut
+version=1.0
+versionCode=1
+author=ardia-kun
+description=Battery charge cutoff controller. Configure a verified writable sysfs control path before use.
