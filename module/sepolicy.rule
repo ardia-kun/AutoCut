@@ -1,0 +1,4 @@
+allow ksu sysfs_batteryinfo file { read write open getattr }
+allow ksu sysfs_batteryinfo dir { read open search }
+allow ksu sysfs file { read write open getattr }
+allow ksu proc file { read write open getattr }

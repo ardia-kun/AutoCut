@@ -1,0 +1,2 @@
+#!/system/bin/sh
+exec /data/adb/modules/autocut_advan_x1/bin/autocut "$@"

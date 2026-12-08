@@ -1,0 +1,24 @@
+[package]
+name = "autocut"
+version = "1.0.0"
+edition = "2021"
+authors = ["ardia-kun"]
+description = "KernelSU AutoCut & Bypass Charger daemon and controller for Advan X1 (MediaTek Helio G100 / MT6789)"
+license = "MIT"
+
+[lib]
+name = "autocut"
+path = "src/lib.rs"
+
+[[bin]]
+name = "autocut"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

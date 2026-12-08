@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AutoCut Charger — Advan X1</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="preview-banner" class="preview-banner hidden">
+      <span>Mode Pratinjau Browser — buka via KernelSU Manager di Advan X1 untuk kontrol nyata</span>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+          </svg>
+        </div>
+        <div>
+          <h1>AutoCut Charger</h1>
+          <p class="subtitle" id="device-subtitle">Advan X1 • MediaTek MT6789</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="daemon-pill" class="pill pill-muted">Memuat...</span>
+        <button id="btn-refresh" class="icon-btn" type="button" title="Segarkan Status" aria-label="Segarkan Status">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Battery Telemetry Card -->
+    <section class="card hero-card">
+      <div class="hero-top">
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="gauge-track" cx="60" cy="60" r="50" />
+            <circle id="gauge-arc" class="gauge-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+            <circle id="marker-resume" class="gauge-marker-resume" cx="60" cy="10" r="3.5" />
+            <circle id="marker-stop" class="gauge-marker-stop" cx="60" cy="10" r="4" />
+          </svg>
+          <div class="gauge-center">
+            <span id="bat-capacity" class="bat-pct">--%</span>
+            <span class="bat-sub" id="bat-health">Good</span>
+          </div>
+        </div>
+
+        <div class="hero-info">
+          <div id="state-badge" class="state-badge badge-muted">Memeriksa...</div>
+          <div class="hero-meta">
+            <div><span class="meta-label">Status Kernel:</span> <strong id="bat-status">-</strong></div>
+            <div><span class="meta-label">Charger:</span> <strong id="chg-type">-</strong></div>
+            <div><span class="meta-label">VBUS:</span> <strong id="chg-vbus">-</strong></div>
+            <div><span class="meta-label">Re-assert MTK:</span> <strong id="enforce-count">0x</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="tele-tile">
+          <span class="tele-label">Suhu</span>
+          <strong class="tele-val" id="tel-temp">-- °C</strong>
+        </div>
+        <div class="tele-tile">
+          <span class="tele-label">Tegangan</span>
+          <strong class="tele-val" id="tel-volt">-- V</strong>
+        </div>
+        <div class="tele-tile">
+          <span class="tele-label">Arus</span>
+          <strong class="tele-val" id="tel-curr">-- mA</strong>
+        </div>
+        <div class="tele-tile">
+          <span class="tele-label">Daya</span>
+          <strong class="tele-val" id="tel-power">-- W</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Cutoff Limit Card -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Batas Pemotongan Charger</h2>
+        <label class="switch">
+          <input type="checkbox" id="cfg-enabled" />
+          <span class="slider-toggle"></span>
+        </label>
+      </div>
+
+      <div class="control-group">
+        <div class="label-row">
+          <label for="cfg-stop">Batas Berhenti (Stop Limit)</label>
+          <span class="value-chip chip-stop" id="val-stop">80%</span>
+        </div>
+        <div class="range-row">
+          <button type="button" class="step-btn" data-step="stop:-1" aria-label="Kurangi batas berhenti">−</button>
+          <input type="range" id="cfg-stop" min="20" max="99" value="80" />
+          <button type="button" class="step-btn" data-step="stop:1" aria-label="Tambah batas berhenti">+</button>
+        </div>
+        <div class="preset-row" id="preset-row">
+          <button type="button" class="preset-chip" data-preset="70">70%</button>
+          <button type="button" class="preset-chip" data-preset="80">80%</button>
+          <button type="button" class="preset-chip" data-preset="85">85%</button>
+          <button type="button" class="preset-chip" data-preset="90">90%</button>
+          <button type="button" class="preset-chip" data-preset="95">95%</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="label-row">
+          <label for="cfg-resume">Batas Isi Ulang (Resume Limit)</label>
+          <span class="value-chip chip-resume" id="val-resume">75%</span>
+        </div>
+        <div class="range-row">
+          <button type="button" class="step-btn" data-step="resume:-1" aria-label="Kurangi batas isi ulang">−</button>
+          <input type="range" id="cfg-resume" min="10" max="98" value="75" />
+          <button type="button" class="step-btn" data-step="resume:1" aria-label="Tambah batas isi ulang">+</button>
+        </div>
+      </div>
+
+      <div class="hysteresis-wrap">
+        <div class="hyst-labels">
+          <span>0%</span>
+          <span id="hyst-desc">Cas aktif ≤ 75% • Hold 75–80% • Cut ≥ 80%</span>
+          <span>100%</span>
+        </div>
+        <div class="hyst-bar">
+          <div id="hyst-charge" class="hyst-seg hyst-charge"></div>
+          <div id="hyst-hold" class="hyst-seg hyst-hold"></div>
+          <div id="hyst-cut" class="hyst-seg hyst-cut"></div>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="label-row">
+          <span>Mode Pemotongan</span>
+        </div>
+        <div class="segmented" role="group" aria-label="Mode Pemotongan">
+          <button type="button" class="seg-btn active" data-mode="bypass" id="mode-bypass">
+            Bypass / Idle (Gaming)
+          </button>
+          <button type="button" class="seg-btn" data-mode="cut" id="mode-cut">
+            Full Cut (Putus Total)
+          </button>
+        </div>
+        <p class="hint" id="mode-hint">
+          Mode Bypass mempertahankan daya charger untuk sistem tanpa mengisi baterai — ideal saat bermain game agar suhu tetap dingin.
+        </p>
+      </div>
+
+      <button type="button" id="btn-save-main" class="btn btn-primary btn-full">
+        Simpan &amp; Terapkan
+      </button>
+    </section>
+
+    <!-- Quick Actions Card -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Aksi Cepat</h2>
+      </div>
+      <div class="quick-grid">
+        <button type="button" id="btn-manual-bypass" class="quick-btn">
+          <span class="quick-title">Bypass Sekarang (Mode Gaming)</span>
+          <span class="quick-sub" id="sub-manual-bypass">Nonaktif — tahan daya di level saat ini</span>
+        </button>
+        <button type="button" id="btn-force-once" class="quick-btn">
+          <span class="quick-title">Cas Penuh 100% Sekali</span>
+          <span class="quick-sub" id="sub-force-once">Nonaktif — abaikan batas hingga kabel dicabut</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Thermal & Voltage Protection Card -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Proteksi Suhu &amp; Tegangan</h2>
+        <label class="switch">
+          <input type="checkbox" id="cfg-temp-protect" checked />
+          <span class="slider-toggle"></span>
+        </label>
+      </div>
+
+      <div class="control-group">
+        <div class="label-row">
+          <label for="cfg-max-temp">Batas Suhu Cut</label>
+          <span class="value-chip chip-warn" id="val-max-temp">43.0 °C</span>
+        </div>
+        <input type="range" id="cfg-max-temp" min="30" max="55" step="0.5" value="43" />
+      </div>
+
+      <div class="control-group">
+        <div class="label-row">
+          <label for="cfg-resume-temp">Suhu Lanjut Cas</label>
+          <span class="value-chip chip-resume" id="val-resume-temp">39.0 °C</span>
+        </div>
+        <input type="range" id="cfg-resume-temp" min="25" max="50" step="0.5" value="39" />
+      </div>
+
+      <div class="control-group">
+        <div class="label-row">
+          <label for="cfg-max-volt">Batas Tegangan Maksimal (mV)</label>
+          <span class="hint-inline">0 = mati, 3800–4450 mV</span>
+        </div>
+        <div class="input-action-row">
+          <input type="number" id="cfg-max-volt" min="0" max="4450" step="10" value="0" placeholder="0 (Mati)" />
+          <button type="button" id="btn-save-prot" class="btn btn-secondary">Simpan Proteksi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kernel Switch & Diagnostics Card -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Kernel Switch &amp; Diagnostik</h2>
+        <span class="pill pill-info" id="active-switch-pill">auto</span>
+      </div>
+      <p class="hint" id="switch-desc">Node aktif: memeriksa...</p>
+
+      <div class="control-group">
+        <label for="cfg-switch">Pilih Switch Kernel</label>
+        <select id="cfg-switch" class="select-input">
+          <option value="auto">auto (Rekomendasi Advan X1 / MT6789)</option>
+          <option value="mtk_bypass_charger">mtk_bypass_charger</option>
+          <option value="mtk_current_cmd">mtk_current_cmd (proc/mtk_battery_cmd)</option>
+          <option value="battery_input_suspend">battery_input_suspend</option>
+          <option value="battery_charging_enabled">battery_charging_enabled</option>
+          <option value="battery_mmi_charging_enable">battery_mmi_charging_enable</option>
+          <option value="mtk_master_charge_control">mtk_master_charge_control</option>
+          <option value="mtk_disable_charger">mtk_disable_charger</option>
+          <option value="battery_charge_disable">battery_charge_disable</option>
+          <option value="mtk_charger_enable">mtk_charger_enable</option>
+          <option value="battery_charger_enable">battery_charger_enable</option>
+          <option value="battery_slate_mode">battery_slate_mode</option>
+          <option value="mtk_current_limit_zero">mtk_current_limit_zero</option>
+          <option value="custom">custom (Path Manual)</option>
+        </select>
+      </div>
+
+      <div id="custom-switch-box" class="custom-box hidden">
+        <div class="control-group">
+          <label for="cfg-custom-path">Path Node (/sys/... atau /proc/...)</label>
+          <input type="text" id="cfg-custom-path" placeholder="/sys/class/power_supply/battery/input_suspend" />
+        </div>
+        <div class="two-col">
+          <div class="control-group">
+            <label for="cfg-custom-en">Nilai Enable</label>
+            <input type="text" id="cfg-custom-en" value="1" />
+          </div>
+          <div class="control-group">
+            <label for="cfg-custom-dis">Nilai Disable/Cut</label>
+            <input type="text" id="cfg-custom-dis" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="btn-save-switch" class="btn btn-secondary">Simpan Switch</button>
+        <button type="button" id="btn-probe" class="btn btn-outline">Scan Node Kernel</button>
+        <button type="button" id="btn-test" class="btn btn-outline">Uji Switch Live</button>
+      </div>
+
+      <div id="diag-output" class="diag-output hidden"></div>
+    </section>
+
+    <!-- Daemon Service & Logs Card -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Layanan &amp; Log</h2>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btn-daemon-start" class="btn btn-outline">Start</button>
+        <button type="button" id="btn-daemon-restart" class="btn btn-outline">Restart</button>
+        <button type="button" id="btn-daemon-stop" class="btn btn-danger-outline">Stop</button>
+        <button type="button" id="btn-toggle-logs" class="btn btn-secondary">Lihat Log</button>
+      </div>
+      <div id="log-container" class="log-container hidden">
+        <div class="log-toolbar">
+          <span>autocut.log (40 baris terakhir)</span>
+          <button type="button" id="btn-refresh-logs" class="btn-mini">Muat Ulang</button>
+        </div>
+        <pre id="log-viewer" class="log-viewer">Memuat log...</pre>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

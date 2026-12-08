@@ -1,0 +1,39 @@
+name: Build AutoCut KernelSU Module
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain & musl target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-musl
+
+      - name: Install packaging & emulation tools
+        run: sudo apt-get update && sudo apt-get install -y zip binutils qemu-user-static
+
+      - name: Run tests, cross-compile & package ZIP
+        run: bash scripts/build.sh
+
+      - name: Verify shell scripts & WebUI JS
+        run: |
+          for f in module/customize.sh module/service.sh module/action.sh module/uninstall.sh module/system/bin/autocut scripts/build.sh; do
+            sh -n "$f"
+          done
+          node --check module/webroot/app.js
+
+      - name: Upload KernelSU module artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoCut-AdvanX1-KernelSU
+          path: dist/*.zip

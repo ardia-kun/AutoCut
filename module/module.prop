@@ -1,0 +1,6 @@
+id=autocut_advan_x1
+name=AutoCut Charger (Advan X1)
+version=v1.0.0
+versionCode=100
+author=ardia-kun
+description=Kernel-level AutoCut & Bypass Charger controller for Advan X1 (MediaTek Helio G100 / MT6789) with Rust daemon, CLI, and KernelSU WebUI.
